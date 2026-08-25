@@ -197,7 +197,14 @@ public class HttpController : ControllerBase
 
     [HttpGet("/api/scripts/{scriptId:int}")]
     public IActionResult GetScript(int scriptId)
+        => _serverScriptProvider.GetScript(scriptId) ?? NotFound();
+
+    [HttpGet("/api/scripts/restricted/{token}")]
+    public IActionResult GetRestrictedScript(string token)
     {
-        return scriptId < _serverScriptProvider.Scripts.Count ? _serverScriptProvider.Scripts[scriptId]() : NotFound();
+        var script = _serverScriptProvider.GetRestrictedScript(token);
+        if (script == null) return NotFound();
+        Response.Headers.CacheControl = "no-store";
+        return script;
     }
 }
